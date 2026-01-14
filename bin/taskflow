@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/taskflow'
+
+# Run migrations before CLI
+TaskFlow.run_migrations
+
+# Load all components
+TaskFlow.load_all
+
+# Start CLI
+TaskFlow::CLI.start(ARGV)

@@ -1,0 +1,116 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/taskflow'
+
+# Run migrations first
+TaskFlow.run_migrations
+
+# Load all components
+TaskFlow.load_all
+
+puts 'Seeding database with sample data...'
+
+# Clear existing tasks
+TaskFlow.db[:tasks].delete
+
+# Sample tasks
+tasks = [
+  {
+    title: 'Set up development environment',
+    description: 'Install Ruby, bundler, and project dependencies',
+    priority: 5,
+    due_date: Date.today - 2,
+    completed: true,
+    completed_at: Time.now - 86_400 * 2
+  },
+  {
+    title: 'Write project documentation',
+    description: 'Create comprehensive README with setup instructions and API examples',
+    priority: 4,
+    due_date: Date.today + 1,
+    completed: false
+  },
+  {
+    title: 'Implement user authentication',
+    description: 'Add JWT-based authentication for API endpoints',
+    priority: 4,
+    due_date: Date.today + 7,
+    completed: false
+  },
+  {
+    title: 'Review pull request #42',
+    description: 'Code review for the new feature branch',
+    priority: 3,
+    due_date: Date.today,
+    completed: false
+  },
+  {
+    title: 'Fix bug in task filtering',
+    description: 'The completed filter is not working correctly with due_date',
+    priority: 5,
+    due_date: Date.today - 1,
+    completed: false
+  },
+  {
+    title: 'Update dependencies',
+    description: 'Run bundle update and check for breaking changes',
+    priority: 2,
+    due_date: Date.today + 14,
+    completed: false
+  },
+  {
+    title: 'Write unit tests',
+    description: 'Increase test coverage to 80%',
+    priority: 4,
+    due_date: Date.today + 3,
+    completed: false
+  },
+  {
+    title: 'Team meeting notes',
+    description: 'Prepare agenda for weekly standup',
+    priority: 2,
+    due_date: Date.today + 2,
+    completed: true,
+    completed_at: Time.now - 86_400
+  },
+  {
+    title: 'Database optimization',
+    description: 'Add indexes and optimize slow queries',
+    priority: 3,
+    due_date: nil,
+    completed: false
+  },
+  {
+    title: 'Learn new framework',
+    description: 'Complete tutorial on Hotwire/Turbo',
+    priority: 1,
+    due_date: Date.today + 30,
+    completed: false
+  }
+]
+
+tasks.each do |task_data|
+  now = Time.now
+  TaskFlow.db[:tasks].insert(
+    task_data.merge(
+      created_at: now - rand(1..10) * 86_400,
+      updated_at: now
+    )
+  )
+end
+
+puts "Created #{tasks.size} sample tasks!"
+puts ''
+puts 'Summary:'
+
+total = TaskFlow.db[:tasks].count
+completed = TaskFlow.db[:tasks].where(completed: true).count
+overdue = TaskFlow.db[:tasks].where(completed: false).where { due_date < Date.today }.exclude(due_date: nil).count
+
+puts "  Total: #{total}"
+puts "  Completed: #{completed}"
+puts "  Open: #{total - completed}"
+puts "  Overdue: #{overdue}"
+puts ''
+puts 'Run `bin/taskflow list` to see all tasks.'

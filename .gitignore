@@ -1,0 +1,26 @@
+.DS_Store
+*.log
+*.sqlite3
+*.db
+
+# Bundle
+/vendor/bundle
+/.bundle
+
+# RSpec
+/spec/examples.txt
+
+# Database files (keep structure)
+/db/*.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Coverage
+/coverage/

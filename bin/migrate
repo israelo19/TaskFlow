@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/taskflow'
+
+# Run migrations
+puts 'Running migrations...'
+TaskFlow.run_migrations
+puts 'Migrations complete!'
+
+# Load models after migrations
+TaskFlow.load_all

@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/taskflow'
+TaskFlow.run_migrations
+TaskFlow.load_all
+
+begin
+  TaskFlow::Services::TaskService.find('9999')
+rescue => e
+  puts "Exception class: #{e.class}"
+  puts "Exception message: #{e.message}"
+  puts "Is NotFoundError: #{e.is_a?(TaskFlow::Services::TaskService::NotFoundError)}"
+end
